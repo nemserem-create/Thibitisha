@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>What do you want to verify?</h2>
+
+<div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 32px;">
+  
+  <!-- Product Card -->
+  <a href="/products/" class="recent-scan" style="padding: 0; overflow: hidden; display: flex; align-items: center; border-left: none;">
+    <img src="https://images.unsplash.com/photo-1586528116311-ad8ed7c508b0?q=80&w=200&auto=format&fit=crop" alt="Products" style="width: 100px; height: 100px; object-fit: cover;">
+    <div style="padding: 16px; flex: 1;">
+      <h3 style="margin: 0 0 4px 0; font-size: 16px; color: var(--primary-dark);">🔍 Product (Bidhaa)</h3>
+      <span style="font-size: 13px; color: var(--text-light);">Check barcodes, expiry dates, and serials</span>
+    </div>
+  </a>
+
+  <!-- M-Pesa Card -->
+  <a href="/mpesa/" class="recent-scan" style="padding: 0; overflow: hidden; display: flex; align-items: center; border-left: none;">
+    <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=200&auto=format&fit=crop" alt="M-Pesa" style="width: 100px; height: 100px; object-fit: cover;">
+    <div style="padding: 16px; flex: 1;">
+      <h3 style="margin: 0 0 4px 0; font-size: 16px; color: var(--primary-dark);">💳 M-Pesa SMS</h3>
+      <span style="font-size: 13px; color: var(--text-light);">Verify incoming M-Pesa messages</span>
+    </div>
+  </a>
+
+  <!-- Crypto Card -->
+  <a href="/crypto/" class="recent-scan" style="padding: 0; overflow: hidden; display: flex; align-items: center; border-left: none;">
+    <img src="https://images.unsplash.com/photo-1621504450181-5d356f61d307?q=80&w=200&auto=format&fit=crop" alt="Crypto" style="width: 100px; height: 100px; object-fit: cover;">
+    <div style="padding: 16px; flex: 1;">
+      <h3 style="margin: 0 0 4px 0; font-size: 16px; color: var(--primary-dark);">₿ Crypto Transaction</h3>
+      <span style="font-size: 13px; color: var(--text-light);">Check transaction hashes and addresses</span>
+    </div>
+  </a>
+
+</div>
+
+<h2>Recent scans</h2>
+{% for r in recent %}
+<a href="/report/{{ r.id }}/pdf/" class="recent-scan">
+  <div>
+    <strong style="display: block; text-transform: uppercase; font-size: 14px; color: var(--primary-dark);">{{ r.module }}</strong>
+    <span style="font-size: 13px; color: var(--text-light);">{{ r.created_at|date:"H:i" }}</span>
+  </div>
+  <span class="badge {{ r.verdict }}">{{ r.verdict }}</span>
+</a>
+{% empty %}
+<p style="color: var(--text-light);">No scans yet.</p>
+{% endfor %}
+{% endblock %}

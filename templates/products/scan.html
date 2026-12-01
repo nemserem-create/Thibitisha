@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>🔍 Thibitisha Bidhaa</h2>
+<form method="post" enctype="multipart/form-data" id="verify-form">
+  {% csrf_token %}
+  
+  <div>
+    <label>Barcode</label>
+    <input type="text" name="barcode" id="barcode-input" placeholder="Scan or type barcode...">
+    <!-- Camera Scan Button -->
+    <button type="button" id="scan-btn" style="background-color: #2563eb; margin-top: 8px; width: 100%;">📷 Scan with Camera</button>
+  </div>
+
+  <!-- Camera Reader Container -->
+  <div id="reader" style="width: 100%; display: none; margin-bottom: 16px; border-radius: 12px; overflow: hidden;"></div>
+
+  <!-- Success Overlay (Hidden by default) -->
+  <div id="scan-success" style="display: none; background-color: #dcfce7; border: 2px solid #16a34a; padding: 20px; border-radius: 12px; text-align: center; margin-bottom: 16px;">
+    <h3 style="color: #166534; margin: 0 0 8px 0;">✅ Barcode Detected!</h3>
+    <p style="color: #166534; margin: 0; font-size: 14px;">Verifying in <span id="countdown">2</span> seconds...</p>
+  </div>
+
+  <div>
+    <label>Upload Photo of Label (OCR)</label>
+    <input type="file" name="label_image" accept="image/*" style="padding: 8px;">
+  </div>
+
+  <div>
+    <label>OR Paste Label Text</label>
+    <textarea name="manual_text" rows="3" placeholder="e.g. EXP 12/2025"></textarea>
+  </div>
+
+  <button type="submit" id="submit-btn">Verify Product</button>
+</form>
+
+{% if result %}
+<div class="verdict {{ result.verdict }}">
+  <h3>
+    {% if result.verdict == 'green' %}✅ Genuine{% elif result.verdict == 'red' %}🚫 Suspicious{% else %}⚠️ Check Manually{% endif %}
+    <span class="badge {{ result.verdict }}" style="margin-left: auto;">{{ result.score }}/100</span>
+  </h3>
+  <p style="font-size: 14px; margin-top: 0;"><strong>Product:</strong> {{ result.product }}</p>
+  <p style="font-size: 14px;"><strong>Scanned Barcode:</strong> {{ result.barcode }}</p>
+  <ul>{% for r in result.reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<!-- Load the Barcode Scanning Library -->
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+<script>
+  document.getElementById('scan-btn').addEventListener('click', function() {
+    const readerDiv = document.getElementById('reader');
+    const successDiv = document.getElementById('scan-success');
+    
+    // Show camera, hide success message
+    readerDiv.style.display = 'block';
+    successDiv.style.display = 'none';
+    
+    const html5QrCode = new Html5Qrcode("reader");
+    
+    html5QrCode.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 250, height: 250 } },
+      (decodedText) => {
+        // 1. Fill the input
+        document.getElementById('barcode-input').value = decodedText;
+        
+        // 2. Stop the camera
+        html5QrCode.stop(); 
+        readerDiv.style.display = 'none'; 
+        
+        // 3. Show the success overlay
+        successDiv.style.display = 'block';
+        
+        // 4. Start a 2-second countdown
+        let count = 2;
+        const countdownEl = document.getElementById('countdown');
+        countdownEl.innerText = count;
+        
+        const timer = setInterval(() => {
+          count--;
+          if (count > 0) {
+            countdownEl.innerText = count;
+          } else {
+            clearInterval(timer);
+            // 5. Submit the form!
+            document.getElementById('verify-form').submit();
+          }
+        }, 1000);
+      },
+      (errorMessage) => { /* Ignore errors */ }
+    ).catch((err) => {
+      alert("Camera error: " + err);
+    });
+  });
+</script>
+{% endblock %}

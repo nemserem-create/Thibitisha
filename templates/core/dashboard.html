@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>📊 Admin Dashboard</h2>
+
+<!-- Top Stats -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px;">
+  <div style="background: white; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); text-align: center;">
+    <p style="margin: 0; font-size: 13px; color: var(--text-light); text-transform: uppercase; font-weight: 600;">Total Scans</p>
+    <h1 style="margin: 8px 0 0 0; color: var(--primary); font-size: 32px;">{{ total_scans }}</h1>
+  </div>
+  <div style="background: white; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); text-align: center;">
+    <p style="margin: 0; font-size: 13px; color: var(--text-light); text-transform: uppercase; font-weight: 600;">Fake Caught</p>
+    <h1 style="margin: 8px 0 0 0; color: #dc2626; font-size: 32px;">{{ red_count }}</h1>
+  </div>
+</div>
+
+<!-- Module Breakdown -->
+<h3 style="font-size: 16px; margin-bottom: 12px;">Scans by Module</h3>
+<div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 24px;">
+  <div style="background: #eff6ff; padding: 12px; border-radius: 8px; text-align: center;">
+    <p style="margin: 0; font-size: 20px;">🔍</p>
+    <p style="margin: 4px 0; font-size: 12px; font-weight: 600; color: #1e3a8a;">Product</p>
+    <p style="margin: 0; font-size: 18px; font-weight: 700; color: #1e3a8a;">{{ product_count }}</p>
+  </div>
+  <div style="background: #f0fdf4; padding: 12px; border-radius: 8px; text-align: center;">
+    <p style="margin: 0; font-size: 20px;">💳</p>
+    <p style="margin: 4px 0; font-size: 12px; font-weight: 600; color: #166534;">M-Pesa</p>
+    <p style="margin: 0; font-size: 18px; font-weight: 700; color: #166534;">{{ mpesa_count }}</p>
+  </div>
+  <div style="background: #fefce8; padding: 12px; border-radius: 8px; text-align: center;">
+    <p style="margin: 0; font-size: 20px;">₿</p>
+    <p style="margin: 4px 0; font-size: 12px; font-weight: 600; color: #854d0e;">Crypto</p>
+    <p style="margin: 0; font-size: 18px; font-weight: 700; color: #854d0e;">{{ crypto_count }}</p>
+  </div>
+</div>
+
+<!-- Verdict Breakdown -->
+<h3 style="font-size: 16px; margin-bottom: 12px;">Verdict Breakdown</h3>
+<div style="background: white; padding: 16px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-bottom: 24px;">
+  
+  <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px;">
+    <span style="font-weight: 600; color: #16a34a;">🟢 Genuine</span>
+    <span>{{ green_count }}</span>
+  </div>
+  <div style="width: 100%; background: #e5e7eb; height: 8px; border-radius: 4px; margin-bottom: 16px;">
+    <div style="width: {% widthratio green_count total_scans 100 %}%; background: #16a34a; height: 8px; border-radius: 4px;"></div>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px;">
+    <span style="font-weight: 600; color: #ca8a04;">🟡 Check Manually</span>
+    <span>{{ yellow_count }}</span>
+  </div>
+  <div style="width: 100%; background: #e5e7eb; height: 8px; border-radius: 4px; margin-bottom: 16px;">
+    <div style="width: {% widthratio yellow_count total_scans 100 %}%; background: #eab308; height: 8px; border-radius: 4px;"></div>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px;">
+    <span style="font-weight: 600; color: #dc2626;">🔴 Fake/Suspicious</span>
+    <span>{{ red_count }}</span>
+  </div>
+  <div style="width: 100%; background: #e5e7eb; height: 8px; border-radius: 4px;">
+    <div style="width: {% widthratio red_count total_scans 100 %}%; background: #dc2626; height: 8px; border-radius: 4px;"></div>
+  </div>
+</div>
+
+<!-- Recent Activity -->
+<h3 style="font-size: 16px; margin-bottom: 12px;">Recent Activity</h3>
+{% for r in recent_scans %}
+<a href="/history/" class="recent-scan" style="padding: 12px; text-decoration: none; color: inherit;">
+  <div style="flex: 1;">
+    <strong style="text-transform: uppercase; font-size: 13px; color: var(--primary-dark);">{{ r.module }}</strong>
+    <p style="font-size: 12px; color: var(--text-light); margin: 2px 0 0 0;">{{ r.created_at|date:"H:i" }}</p>
+  </div>
+  <span class="badge {{ r.verdict }}">{{ r.verdict }}</span>
+</a>
+{% empty %}
+<p style="color: var(--text-light);">No activity yet.</p>
+{% endfor %}
+
+{% endblock %}

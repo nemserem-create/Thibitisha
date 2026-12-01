@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>💳 Thibitisha M-Pesa</h2>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  
+  <div>
+    <label>Sender ID</label>
+    <input type="text" name="sender" placeholder="MPESA or 0712...">
+  </div>
+
+  <div>
+    <label>Upload Screenshot (OCR)</label>
+    <input type="file" name="sms_image" accept="image/*" style="padding: 8px;">
+  </div>
+
+  <div>
+    <label>OR Paste SMS text</label>
+    <textarea name="sms_text" rows="3"></textarea>
+  </div>
+
+  <button type="submit">Verify Message</button>
+</form>
+
+{% if result %}
+<div class="verdict {{ result.verdict }}">
+  <h3>
+    {% if result.verdict == 'green' %}✅ Genuine{% elif result.verdict == 'red' %}🚫 Fake{% else %}⚠️ Check Manually{% endif %}
+    <span class="badge {{ result.verdict }}" style="margin-left: auto;">{{ result.score }}/100</span>
+  </h3>
+  {% if result.verdict == 'red' %}
+    <p style="font-weight: 700; color: var(--red-text); margin-top: 0;">DO NOT RELEASE GOODS</p>
+  {% endif %}
+  <ul>{% for r in result.reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+{% endblock %}

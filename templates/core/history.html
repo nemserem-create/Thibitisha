@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Scan History</h2>
+
+<!-- Search and Filter Bar -->
+<form method="get" style="display: flex; gap: 8px; margin-bottom: 20px;">
+  <input type="text" name="q" value="{{ query|default:'' }}" placeholder="Search scans..." style="flex: 1;">
+  
+  <select name="verdict" style="padding: 12px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 15px;">
+    <option value="">All Status</option>
+    <option value="green" {% if verdict_filter == 'green' %}selected{% endif %}>🟢 Green</option>
+    <option value="yellow" {% if verdict_filter == 'yellow' %}selected{% endif %}>🟡 Yellow</option>
+    <option value="red" {% if verdict_filter == 'red' %}selected{% endif %}>🔴 Red</option>
+  </select>
+  
+  <button type="submit" style="padding: 0 16px;">Filter</button>
+</form>
+
+<!-- Results List -->
+{% for r in records %}
+<div class="recent-scan" style="align-items: flex-start; padding: 16px; border-left: 4px solid 
+  {% if r.verdict == 'green' %}#16a34a{% elif r.verdict == 'red' %}#dc2626{% else %}#eab308{% endif %};">
+  
+  <div style="flex: 1;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+      <strong style="text-transform: uppercase; font-size: 14px;">{{ r.module }}</strong>
+      <span class="badge {{ r.verdict }}">{{ r.verdict }}</span>
+    </div>
+    
+    <p style="font-size: 14px; color: var(--text); margin: 0 0 4px 0; font-weight: 500;">
+      Score: {{ r.score }}/100
+    </p>
+    
+    <p style="font-size: 13px; color: var(--text-light); margin: 0 0 12px 0;">
+      {{ r.created_at|date:"F j, Y, g:i a" }}
+    </p>
+    
+    <a href="/report/{{ r.id }}/pdf/" target="_blank" style="display: inline-block; font-size: 13px; font-weight: 600; color: var(--primary); text-decoration: none;">
+      📄 Download PDF Report
+    </a>
+  </div>
+</div>
+{% empty %}
+<div style="text-align: center; padding: 40px; color: var(--text-light);">
+  <p style="font-size: 40px; margin: 0;">🔍</p>
+  <p>No scans found matching your search.</p>
+</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>₿ Thibitisha Crypto</h2>
+<form method="post">
+  {% csrf_token %}
+  <div>
+    <label>Transaction Hash</label>
+    <input type="text" name="tx_hash" placeholder="64-hex BTC or 0x + 64-hex ETH">
+  </div>
+  <div>
+    <label>Sender Address (optional)</label>
+    <input type="text" name="address">
+  </div>
+  <button type="submit">Verify Hash</button>
+</form>
+
+{% if result %}
+<div class="verdict {{ result.verdict }}">
+  <h3>
+    {% if result.verdict == 'green' %}✅ Valid Format{% elif result.verdict == 'red' %}🚫 Invalid Format{% else %}⚠️ Check Manually{% endif %}
+    <span class="badge {{ result.verdict }}" style="margin-left: auto;">{{ result.score }}/100</span>
+  </h3>
+  <p style="font-size: 14px; margin-top: 0;"><strong>Chain:</strong> {{ result.chain|upper }}</p>
+  <ul>{% for r in result.reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+{% endblock %}
