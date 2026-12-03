@@ -1,21 +1,26 @@
-from django.shortcuts import render
-from core.models import ScanRecord
-from .engine import verify_crypto
+import json
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
 
-def scan_crypto(request):
-    result = None
+@csrf_exempt
+def api_verify_crypto(request):
     if request.method == "POST":
-        tx_hash = request.POST.get("tx_hash", "")
-        address = request.POST.get("address", "")
-
-        result = verify_crypto(tx_hash, address)
-        ScanRecord.objects.create(
-            module="crypto",
-            verdict=result["verdict"],
-            risk_level=result["risk"],
-            score=result["score"],
-            input_excerpt=tx_hash[:200],
-            details=result,
-        )
-
-    return render(request, "crypto/scan.html", {"result": result})
+        try:
+            data = json.loads(request.body)
+            tx_hash = data.get("tx_hash", "")
+            address = data.get("address", "")
+            
+            result = verify_crypto(tx_hash, address)
+            
+            ScanRecord.objects.create(
+                module="crypto",
+                verdict=result["verdict"],
+                risk_level=result["risk"],
+                score=result["score"],
+                input_excerpt=tx_hash[:200],
+                details=result,
+            )
+            return JsonResponse(result)
+        except Exception as e:
+            return JsonResponse({"error": str(e)}, status=400)
+    return JsonResponse({"error": "Only POST allowed"}, status=405)
